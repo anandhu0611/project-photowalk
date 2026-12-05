@@ -4,7 +4,7 @@
 
 Use Supabase CLI 3.5.0 and the local Docker Desktop engine. Run from the project folder. The managed stack is enabled in the project config and pins its Docker images through `supabase/supabase.lock`. The config exposes only the `public` schema, disables automatic grants and signup, and leaves unused services off. The application has no database client in B02.
 
-**Windows binding check.** During verification, the CLI printed loopback URLs, but Windows showed the API and PostgreSQL listeners on all interfaces. The stack was stopped. Verify the actual listening addresses before using the test stack. If a Photowalk listener is on `0.0.0.0` or `[::]`, stop the stack.
+**Windows binding check.** The CLI printed loopback URLs, but Windows showed listeners on all interfaces for both the Docker and Ubuntu WSL native stacks. Both stacks were stopped. Verify actual listening addresses before using the test stack. If a Photowalk listener is on `0.0.0.0` or `[::]`, stop the stack.
 
 ```powershell
 $env:DO_NOT_TRACK = '1'
