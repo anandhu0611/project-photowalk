@@ -20,6 +20,11 @@ D01 Live selfie with liveness before first booking, reusable unless risk/revocat
 - Use text checks for bounded application statuses and one shared enum for event sources. Store an attendance code digest as bytes and apply a SHA-256 length constraint. No plaintext codes or biometric artefacts are stored by the B02 test fixtures.
 - Use the Supabase CLI 3.5 managed Docker stack and its generated service lock. Windows reserved the default ports. Both the legacy and managed Docker paths opened Windows listeners on all interfaces despite the reported loopback URLs. The runtime was stopped after verification. Check actual host bindings before enabling API access.
 
+## B02 Auth verification decision — 6 December 2026
+
+- Enable TOTP enrollment and verification in the local Supabase config so the suite can obtain genuine AAL2 sessions. Public signup stays disabled. Perform Auth and PostgREST tests in an isolated Ubuntu network namespace with only a loopback interface, to prevent the Windows listener forwarding seen in the earlier attempts. Use temporary synthetic identities and clear their data with a local reset.
+- Keep the B02 schema and RLS migrations intact. The isolated suite uses actual Auth-issued tokens for HTTP tests. Direct SQL checks set the database role and the claims from sessions validated by GoTrue to exercise grants and policies on relations that PostgREST does not expose.
+
 ## Open gates
 Brand/domain; legal operating/entity obligations; privacy/biometric retention and consent; exact provider costs/regions/DLT; Meta scopes and approval; women-only eligibility policy; support staffing and insurance; initial host supply; external listing permission; actual budget inclusions. Commission and payment settlement deferred.
 ## Sources

@@ -19,7 +19,8 @@
     "enable_signup": false,
     "enable_anonymous_sign_ins": false,
     "email": { "enabled": true },
-    "sms": { "enabled": false }
+    "sms": { "enabled": false },
+    "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
   },
   "studio": { "enabled": false },
   "local_smtp": { "enabled": false },

@@ -42,5 +42,22 @@ The SQL suite covers account isolation, host assignment scopes, administrator MF
 - Ran `supabase db reset --no-seed` and `supabase test db supabase/tests/database_foundation.test.sql` twice on the Docker-backed stack. All three migrations and all 63 SQL assertions passed both times. Each reset reproduced the same 94 reference rows with checksum `0866db89660752b8f7599c36ade16133`; zero fixture accounts, events or reports persisted.
 - Stopped the Docker stack after observing wildcard Windows listeners for the API and PostgreSQL, despite the CLI displaying loopback URLs. Also started the official Supabase 3.5.0 native runtime in Ubuntu WSL using temporary state. Windows still reported a wildcard listener for the stack, so it was stopped before the HTTP tests created any accounts. The HTTP smoke checks and B03 readiness remain pending a verified loopback binding. No hosted Supabase project was connected.
 
+## 6 December 2026 — Codex — B02 verification complete
+
+- Rechecked [B01 PR #1](https://github.com/anandhu0611/project-photowalk/pull/1). It is open against `main` from `codex/b01-foundation` at `d07f3bd`, with 20 B01-only files and two successful GitHub Actions jobs. The original B01 checkpoint `f515945` remains intact. GitHub already held the required workflow scope.
+- Preserved `40fc9f3` and all three B02 migrations. Enabled TOTP in the local config and added `supabase/tests/run-isolated.sh` and `supabase/tests/auth_boundaries.py`. The existing WSL 2 distributions and Docker engine 29.10.1 were available. Tests ran on the official Supabase 3.5.0 Linux native runtime inside a loopback-only Ubuntu network namespace. Both API and SQL bindings were verified inside that namespace.
+
+| Command or check | Actual result |
+|---|---|
+| `run-isolated.sh ... reset` | Exit 0. Ran `supabase db reset --no-seed` and `supabase test db supabase/tests/database_foundation.test.sql` twice. The three migrations and 63 SQL assertions passed each time. The 94 reference rows reproduced checksum `0866db89660752b8f7599c36ade16133`. No Auth or private fixture rows persisted. |
+| `run-isolated.sh ... http` | Exit 0. All 126 real-session, PostgREST and direct SQL assertions passed with six synthetic accounts. GoTrue verified both moderator and administrator TOTP challenges. AAL1 administrators and AAL2 moderators were denied role changes. The AAL2 administrator's grant and revoke were audited. Cleanup reset left all Auth fixture and private tables empty. |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | All exited 0. Vitest passed 10 of 10 unit tests. |
+| `DEMO_MODE=true` production build | Exit 1 as expected. The production environment guard rejected fixture mode. |
+| Production build with synthetic service-role canary | Exit 0. The canary and service-key patterns were absent from browser bundles and prerendered route output. |
+
+Initial verification failures were in the test tooling: relative SQL test paths resolved outside the checkout, one CLI result parser expected a JSON object instead of a list, the direct PostgreSQL client was started with an incompatible manual library path, and the TOTP helper was missing a digest import. The final runner corrected each issue and preserved failure codes through cleanup. The SQL suite still emits a harmless temporary-schema grant warning from PostgreSQL and passes all 63 assertions. No migration or RLS policy changed.
+
+The Windows-hosted Supabase launch remains unsuitable on this machine because of wildcard listener forwarding. The isolated runner resolves that blocker for local verification without a persistent network change. B02 meets the local acceptance gate. B03 is awaiting explicit instruction. B02 remains local and should be reconciled with `main` after any separately approved B01 merge, before opening a B02-only PR.
+
 ## Update template
 Date / agent / task ID / status / files changed / commands and actual results / decisions / blockers / next task. Never mark incomplete work as done.

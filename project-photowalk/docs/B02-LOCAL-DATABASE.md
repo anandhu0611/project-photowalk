@@ -2,28 +2,20 @@
 
 ## Local startup and verification
 
-Use Supabase CLI 3.5.0 and the local Docker Desktop engine. Run from the project folder. The managed stack is enabled in the project config and pins its Docker images through `supabase/supabase.lock`. The config exposes only the `public` schema, disables automatic grants and signup, and leaves unused services off. The application has no database client in B02.
+Use the official Supabase CLI 3.5.0 Linux binary in Ubuntu WSL. The managed stack is enabled in the project config and pins its official service artifacts through `supabase/supabase.lock`. The config exposes only the `public` schema, disables automatic grants and public signup, and enables local TOTP for synthetic MFA testing. The application has no database client in B02.
 
-**Windows binding check.** The CLI printed loopback URLs, but Windows showed listeners on all interfaces for both the Docker and Ubuntu WSL native stacks. Both stacks were stopped. Verify actual listening addresses before using the test stack. If a Photowalk listener is on `0.0.0.0` or `[::]`, stop the stack.
+**Network isolation.** Earlier Docker and non-isolated Ubuntu runs printed loopback URLs while Windows showed listeners on all interfaces. Use the isolated runner below. It brings up loopback inside a temporary Linux network namespace with no host-facing interface, runs Supabase and the tests as a regular Ubuntu user, and stops the stack on exit. It makes no persistent Windows or WSL network changes.
 
-```powershell
-$env:DO_NOT_TRACK = '1'
-$env:SUPABASE_TELEMETRY_DISABLED = '1'
-supabase stack start --runtime docker --frozen | Out-Null
+In an Ubuntu WSL shell, set `project` to the absolute Git checkout path, `cli` to the official Linux CLI binary, and `state` to a user-owned `/tmp/photowalk-b02.*` directory with a warmed cache of the pinned native service artifacts. The current Windows workspace has the Linux binary in `work/photowalk-tools/supabase-linux` and records the temporary cache path in `work/photowalk-wsl-state.txt`. The namespace has no internet access. If staging a fresh state directory, copy only the pinned service cache from a trusted local Supabase cache.
+
+```bash
+sudo unshare --net /bin/bash "$project/supabase/tests/run-isolated.sh" "$(id -un)" "$cli" "$project" "$state" reset
+sudo unshare --net /bin/bash "$project/supabase/tests/run-isolated.sh" "$(id -un)" "$cli" "$project" "$state" http
 ```
 
-Use the workspace CLI at `../../work/photowalk-tools/supabase/supabase.exe` if `supabase` is absent from PATH. Read the assigned ports privately from `supabase status`, then check both actual listener addresses with `netstat -ano -p tcp`. [Supabase managed stack commands](https://github.com/supabase/cli/blob/v3.5.0/apps/cli/docs/stack-commands.md)
+The `reset` mode runs `supabase db reset --no-seed` and `supabase test db ...` against the isolated stack twice. The versioned reference-data migration seeds 28 states, eight union territories, 46 cities and all 12 categories. The runner checks that all 94 records have the same checksum after both resets and that SQL fixtures roll back. [Supabase database testing](https://supabase.com/docs/guides/database/testing)
 
-Resetting discards data in the local stack. The repeat run checks that migrations and the reference data can be recreated.
-
-```powershell
-supabase db reset --no-seed
-supabase test db supabase/tests/database_foundation.test.sql
-supabase db reset --no-seed
-supabase test db supabase/tests/database_foundation.test.sql
-```
-
-The versioned reference-data migration seeds 28 states, eight union territories, 46 cities and all 12 categories. Synthetic users, events and evidence are inserted inside the test transaction and rolled back. The public and authenticated event policies both exclude synthetic events. [Supabase database testing](https://supabase.com/docs/guides/database/testing)
+The `http` mode resets before and after running `auth_boundaries.py`. It uses six synthetic accounts, real GoTrue sessions, actual moderator and administrator TOTP challenges, PostgREST requests, and direct SQL tests with claims from those verified sessions. The test keys are read in memory from the isolated local CLI status. Never send real identities or credentials to this suite. The public and authenticated event policies both exclude synthetic events. [Supabase managed stack commands](https://github.com/supabase/cli/blob/v3.5.0/apps/cli/docs/stack-commands.md)
 
 ## Tables and relationships
 
@@ -44,4 +36,6 @@ Account data that belongs solely to the user cascades where the schema permits. 
 - Moderators at AAL2 can read review metadata. Administrators at AAL2 can additionally read verification status and audit entries and grant or revoke roles for other accounts through the audited role RPC. The first administrator assignment is a database-operator operation. Caller-editable metadata cannot confer an application role.
 - Auth email/phone, attendance digests, raw evidence, verification provider references and audit data lack public access. Status views exclude evidence and provider references. Booking, verification, attendance, review and moderation workflows have deferred write surfaces.
 
-The B02 SQL suite exercises the actual Supabase Auth schema and PostgreSQL roles with simulated JWT claims. The managed Docker stack passed two resets and both SQL runs. The HTTP smoke tests are pending a verified loopback binding. Keep the database local and do not use real identities or vendor credentials.
+The 63-assertion SQL suite covers DDL constraints and RLS with simulated claims. The separate 126-assertion Auth suite exercises signed-in AAL1 and AAL2 sessions, PostgREST exposure rules, and underlying table permissions. The role-promotion test is temporary and audited. Hard deletion and retention policy for production data remain outside B02.
+
+For frontend regression checks, run `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build` from the project root with `DEMO_MODE=false`. A separate `pnpm build` with `DEMO_MODE=true` must exit nonzero. Build once with a synthetic server-side `SUPABASE_SERVICE_ROLE_KEY` canary and check that neither `.next/static` nor `.next/server/app` contains its value or a public service-key signature. Use a synthetic canary instead of a real service credential.
