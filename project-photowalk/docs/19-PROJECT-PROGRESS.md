@@ -20,7 +20,7 @@ The starter archive supplied the specification baseline.
 
 All B01 checks ran locally. The GitHub Actions workflow has no hosted run. B02 is the next backlog item and requires a separate decision about local database tooling.
 
-## 5 December 2026 — Codex — B02 implemented, full Supabase verification pending
+## 5 December 2026 — Codex — B02 implemented and verified with embedded PostgreSQL
 
 - Checkpointed B01 as `f515945` on `checkpoint/b01` before starting `b02/database-foundation`. Reviewed the architecture, logical schema, security policy, acceptance criteria and founder decisions. Recorded the B02 schema decisions before adding the migrations.
 - Added three migrations, the Supabase CLI 3.5.0 config, rollback-only SQL test fixtures and the [B02 database runbook](B02-LOCAL-DATABASE.md). Updated the README, ignore rules and decision log. The database contains 20 application tables, with public directories separated from restricted base tables. The initial data contains 28 states, eight union territories, 46 cities and all 12 approved categories.
@@ -34,6 +34,13 @@ All B01 checks ran locally. The GitHub Actions workflow has no hosted run. B02 i
 | `pnpm build` with `DEMO_MODE=true` | Exit 1 as expected. Production build rejected fixtures. |
 
 The SQL suite covers account isolation, host assignment scopes, administrator MFA, role escalation denial, private data, paid-event rejection, the external-booking constraint and synthetic-event suppression. It exercises PostgreSQL policies with simulated Auth claims. Complete the native Supabase reset and API checks after the Windows restart before treating B02 as verified for B03.
+
+## 6 December 2026 — Codex — B01 published and native B02 SQL verified
+
+- Opened [B01 PR #1](https://github.com/anandhu0611/project-photowalk/pull/1) from `codex/b01-foundation` into `main` after GitHub granted the workflow scope. The B01 GitHub Actions checks passed.
+- Verified the `docker-desktop` and `Ubuntu` distributions are running on WSL 2. Docker Desktop 4.101.0 and its 29.10.1 engine responded successfully. Enabled the local managed Supabase stack in project config and pinned the official service images in `supabase/supabase.lock`.
+- Ran `supabase db reset --no-seed` and `supabase test db supabase/tests/database_foundation.test.sql` twice on the Docker-backed stack. All three migrations and all 63 SQL assertions passed both times. Each reset reproduced the same 94 reference rows with checksum `0866db89660752b8f7599c36ade16133`; zero fixture accounts, events or reports persisted.
+- Stopped the stack after observing wildcard Windows listeners for the API and PostgreSQL, despite the CLI displaying loopback URLs. The HTTP smoke checks and B03 readiness remain pending a verified loopback binding. No hosted Supabase project was connected.
 
 ## Update template
 Date / agent / task ID / status / files changed / commands and actual results / decisions / blockers / next task. Never mark incomplete work as done.

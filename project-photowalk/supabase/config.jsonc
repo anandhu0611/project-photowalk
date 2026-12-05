@@ -1,16 +1,14 @@
 {
   "$schema": "https://supabase.com/schemas/config/v1.json",
   "project_id": "project-photowalk",
+  "experimental": { "stack": true },
   "api": {
     "enabled": true,
-    "port": 54321,
     "schemas": ["public"],
     "extra_search_path": ["public", "extensions"],
     "auto_expose_new_tables": false
   },
   "db": {
-    "port": 54322,
-    "shadow_port": 54320,
     "major_version": 17,
     "migrations": { "enabled": true, "schema_paths": [] },
     "seed": { "enabled": false, "sql_paths": [] }
@@ -20,8 +18,8 @@
     "site_url": "http://127.0.0.1:3000",
     "enable_signup": false,
     "enable_anonymous_sign_ins": false,
-    "email": { "enable_signup": false },
-    "sms": { "enable_signup": false }
+    "email": { "enabled": true },
+    "sms": { "enabled": false }
   },
   "studio": { "enabled": false },
   "local_smtp": { "enabled": false },

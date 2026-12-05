@@ -2,28 +2,25 @@
 
 ## Local startup and verification
 
-Use Supabase CLI 3.5.0 and the local Docker Desktop engine. The CLI selects the local database by default. Run from the project folder. The Supabase config exposes only the `public` schema, disables automatic grants and signup, and leaves unused services off. The application has no database client in B02.
+Use Supabase CLI 3.5.0 and the local Docker Desktop engine. Run from the project folder. The managed stack is enabled in the project config and pins its Docker images through `supabase/supabase.lock`. The config exposes only the `public` schema, disables automatic grants and signup, and leaves unused services off. The application has no database client in B02.
 
-Create a Docker bridge with a loopback host binding once, before starting the stack. Inspect the existing network option before reusing a network of the same name.
+**Windows binding check.** During verification, the CLI printed loopback URLs, but Windows showed the API and PostgreSQL listeners on all interfaces. The stack was stopped. Verify the actual listening addresses before using the test stack. If a Photowalk listener is on `0.0.0.0` or `[::]`, stop the stack.
 
 ```powershell
-docker network create --driver bridge --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 photowalk-local
-docker network inspect photowalk-local --format '{{json .Options}}'
-
 $env:DO_NOT_TRACK = '1'
 $env:SUPABASE_TELEMETRY_DISABLED = '1'
-supabase --network-id photowalk-local start | Out-Null
+supabase stack start --runtime docker --frozen | Out-Null
 ```
 
-Use the workspace CLI at `../../work/photowalk-tools/supabase/supabase.exe` if `supabase` is absent from PATH. Check that the engine published the service ports on loopback using `docker ps` before using the stack. [Docker bridge networking](https://docs.docker.com/engine/network/drivers/bridge/)
+Use the workspace CLI at `../../work/photowalk-tools/supabase/supabase.exe` if `supabase` is absent from PATH. Read the assigned ports privately from `supabase status`, then check both actual listener addresses with `netstat -ano -p tcp`. [Supabase managed stack commands](https://github.com/supabase/cli/blob/v3.5.0/apps/cli/docs/stack-commands.md)
 
 Resetting discards data in the local stack. The repeat run checks that migrations and the reference data can be recreated.
 
 ```powershell
-supabase --network-id photowalk-local db reset --no-seed
-supabase --network-id photowalk-local test db supabase/tests/database_foundation.test.sql
-supabase --network-id photowalk-local db reset --no-seed
-supabase --network-id photowalk-local test db supabase/tests/database_foundation.test.sql
+supabase db reset --no-seed
+supabase test db supabase/tests/database_foundation.test.sql
+supabase db reset --no-seed
+supabase test db supabase/tests/database_foundation.test.sql
 ```
 
 The versioned reference-data migration seeds 28 states, eight union territories, 46 cities and all 12 categories. Synthetic users, events and evidence are inserted inside the test transaction and rolled back. The public and authenticated event policies both exclude synthetic events. [Supabase database testing](https://supabase.com/docs/guides/database/testing)
@@ -47,4 +44,4 @@ Account data that belongs solely to the user cascades where the schema permits. 
 - Moderators at AAL2 can read review metadata. Administrators at AAL2 can additionally read verification status and audit entries and grant or revoke roles for other accounts through the audited role RPC. The first administrator assignment is a database-operator operation. Caller-editable metadata cannot confer an application role.
 - Auth email/phone, attendance digests, raw evidence, verification provider references and audit data lack public access. Status views exclude evidence and provider references. Booking, verification, attendance, review and moderation workflows have deferred write surfaces.
 
-The B02 verification uses PostgreSQL roles and simulated Auth claims. The full local Supabase run additionally exercises the actual Auth schema, PostgREST projection paths and the Docker reset command. Keep the database local and do not use real identities or vendor credentials.
+The B02 SQL suite exercises the actual Supabase Auth schema and PostgreSQL roles with simulated JWT claims. The managed Docker stack passed two resets and both SQL runs. The HTTP smoke tests are pending a verified loopback binding. Keep the database local and do not use real identities or vendor credentials.
