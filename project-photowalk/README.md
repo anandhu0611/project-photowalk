@@ -33,3 +33,7 @@ pnpm.cmd build
 ```
 
 CI runs those checks with a frozen lockfile. The local preview needs no provider credentials.
+
+## Local database
+
+Use the [B02 database runbook](docs/B02-LOCAL-DATABASE.md) for Supabase setup, migrations, reset and database permission tests.

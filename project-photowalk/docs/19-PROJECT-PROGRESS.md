@@ -20,5 +20,20 @@ The starter archive supplied the specification baseline.
 
 All B01 checks ran locally. The GitHub Actions workflow has no hosted run. B02 is the next backlog item and requires a separate decision about local database tooling.
 
+## 5 December 2026 — Codex — B02 implemented, full Supabase verification pending
+
+- Checkpointed B01 as `f515945` on `checkpoint/b01` before starting `b02/database-foundation`. Reviewed the architecture, logical schema, security policy, acceptance criteria and founder decisions. Recorded the B02 schema decisions before adding the migrations.
+- Added three migrations, the Supabase CLI 3.5.0 config, rollback-only SQL test fixtures and the [B02 database runbook](B02-LOCAL-DATABASE.md). Updated the README, ignore rules and decision log. The database contains 20 application tables, with public directories separated from restricted base tables. The initial data contains 28 states, eight union territories, 46 cities and all 12 approved categories.
+- Installed signed Docker Desktop 4.101.0 and the verified Supabase CLI 3.5.0. Enabled the Windows WSL and Virtual Machine Platform features. Windows reported a required restart.
+
+| Command or check | Actual result |
+|---|---|
+| `node.exe work/verify-photowalk-b02.mjs outputs/project-photowalk work/photowalk-tools/pglite17` | Passed on PostgreSQL 17.5 via PGlite 0.3.14 with local stand-ins for Auth. All three migrations and 63 SQL assertions passed on each of two schema resets. All 94 reference rows kept the same IDs and seed data. No fixture users, events or reports persisted. |
+| `supabase start` | Exit 1. The local Docker engine pipe was unavailable. Full Docker startup, native reset and PostgREST checks are pending. |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build` | All exited 0. The unit suite passed 10 of 10 tests. |
+| `pnpm build` with `DEMO_MODE=true` | Exit 1 as expected. Production build rejected fixtures. |
+
+The SQL suite covers account isolation, host assignment scopes, administrator MFA, role escalation denial, private data, paid-event rejection, the external-booking constraint and synthetic-event suppression. It exercises PostgreSQL policies with simulated Auth claims. Complete the native Supabase reset and API checks after the Windows restart before treating B02 as verified for B03.
+
 ## Update template
 Date / agent / task ID / status / files changed / commands and actual results / decisions / blockers / next task. Never mark incomplete work as done.

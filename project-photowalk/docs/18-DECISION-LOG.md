@@ -10,6 +10,15 @@ D01 Live selfie with liveness before first booking, reusable unless risk/revocat
 - Keep the shell on loopback. The existing `DEMO_MODE` switch opts into synthetic examples in development or tests. Defaults and production builds have fixtures disabled. B01 has no vendor settings to validate or require.
 - Keep the typography and palette provisional. Example formats have no dates, venues, organisers or booking links.
 
+## B02 implementation decisions — 5 December 2026
+
+- Apply the logical schema to directory reference data, profiles, access roles, verification and consent records, host applications and assignments, events and external sources, booking/attendance prerequisites, reports, suspensions and audit records. Conversation, notification, block, city-interest, media and retention features remain in their later slices. B02 provides no application workflows.
+- Keep sensitive base tables in the unexposed `photowalk_private` schema. Public directories project only approved fields. A dedicated non-login role owns these projections and is itself subject to row-level security. Use a separate approval timestamp for explicitly public profiles and a status field for a reporter's limited view.
+- Add a server-managed `is_synthetic` marker on events and exclude marked rows from API event reads in every environment. Only geography and category references persist after local reset. Test identities, events and private evidence live in local, rollback-only test transactions.
+- Add source-type discriminator columns to bookings and external sources for composite foreign keys. Reviews reference a recorded check-in timestamp in addition to the booking ID. Keep booked events, booking identities and event ownership references restricted on deletion until the retention workflow defines explicit removal or anonymisation. Preserve audit records and detach deleted staff or reporter identities where their reference is optional.
+- Model application roles as database-managed assignments. Require an administrator role and MFA (AAL2) for role changes and moderator-level private reads. The local migration operator can bootstrap the first administrator outside the API. Client metadata confers no access. Profiles are private by default.
+- Use text checks for bounded application statuses and one shared enum for event sources. Store an attendance code digest as bytes and apply a SHA-256 length constraint. No plaintext codes or biometric artefacts are stored by the B02 test fixtures.
+
 ## Open gates
 Brand/domain; legal operating/entity obligations; privacy/biometric retention and consent; exact provider costs/regions/DLT; Meta scopes and approval; women-only eligibility policy; support staffing and insurance; initial host supply; external listing permission; actual budget inclusions. Commission and payment settlement deferred.
 ## Sources
