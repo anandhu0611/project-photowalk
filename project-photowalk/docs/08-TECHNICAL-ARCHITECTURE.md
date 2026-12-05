@@ -1,0 +1,8 @@
+# Architecture
+Next.js App Router + TypeScript + Tailwind + customised shadcn/ui; Supabase Postgres/Auth/Storage with RLS. Vercel or compliant alternative after cost review. PostGIS optional when radius search is needed; city filters first. Server-render public pages, cache with invalidation on publish/cancel. Server-only service adapters for OTP, liveness, email and Meta; use supported provider credentials and webhook verification. Separate dev/staging/prod environments; synthetic fixtures only in dev.
+## Boundaries
+Browser → Next.js server routes/actions → permission-aware DB/service adapters. Browser direct Supabase access only for explicitly allowed RLS operations. Service role never in browser; privileged calls require explicit authorization and narrow data access. Background jobs for reminders, expiry, waitlist promotion with retry/idempotency. Queue/outbox initially Postgres-backed; avoid additional infrastructure until justified.
+## Vendor gates
+Supabase OTP adapter must support Indian SMS delivery/DLT or approved alternative; AWS or alternative liveness must be regionally supported and reviewed; Meta integration conditional on actual scopes and app approval. Email-first reminders; SMS for OTP. External map links instead of paid maps initially. No live payment code until phase 2.
+## Testing and operations
+Vitest, Playwright, isolated local database or test project, migrations under version control, CI lint/typecheck/test/build. Backup/restore drill before real bookings. Structured redacted logs, error monitoring and spend alerts. Version dependencies at implementation time; no claim that named vendors are currently contracted.

@@ -1,0 +1,6 @@
+# Business model and operating plan
+Free events initially; no commissions or host subscriptions. Brand-neutral partnerships later. Recruit hosts before spending on acquisition. National directory with concentrated recruitment based on actual city demand, not a promise of coverage. Publish only real confirmed events.
+## Budget planning (illustrative INR/month)
+Hosting 1800; database/storage 0 (conditional free-tier eligibility); 300 new verified users × (0.50 OTP + 1.50 liveness) = 600; miscellaneous 500; total 2900; headroom 2100. These are assumptions, not quotes. OTP retries, rechecks, tax, legal, insurance, marketing, staff, DLT setup and subscriptions excluded. Founder must confirm whether ceiling includes those items. Obtain quotes and commercial-use terms before production. Alert at 70% and 90% of budget; pause nonessential imports and uploads first; never bypass verification to save money.
+## Validation
+Recruit 5–10 initial hosts as a planning target; track city demand, fill rate, attendance, repeat participation, host retention and safety workload. Suggested pilot targets (not commitments): 20 completed events, 70% attendance, 25% repeat participation. Review actual results before expansion. Paid commission undecided; assess willingness to pay and net contribution after gateway charges and support costs.
