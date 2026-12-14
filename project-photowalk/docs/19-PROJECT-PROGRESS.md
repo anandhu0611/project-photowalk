@@ -59,5 +59,13 @@ Initial verification failures were in the test tooling: relative SQL test paths 
 
 The Windows-hosted Supabase launch remains unsuitable on this machine because of wildcard listener forwarding. The isolated runner resolves that blocker for local verification without a persistent network change. B02 meets the local acceptance gate. B03 is awaiting explicit instruction. B02 remains local and should be reconciled with `main` after any separately approved B01 merge, before opening a B02-only PR.
 
+## 14 December 2026 — Codex — B03 public event discovery
+
+- Built the public `/events` search and `/events/[slug]` detail pages, with URL filters, pagination, empty and unavailable states, and free/source labels. The demo contains fictional listings and no registration links. Live external links and verification timestamps come from the existing RLS-protected directory view. Booking and editorial workflows are outside B03.
+- B03 is on `b03/public-event-discovery` based on verified B02 checkpoint `d3e3c7b`. B02 PR #2 is a separate review. No deployment was performed.
+- Lint, type checking, 15 unit tests, the production build, and production rejection of fixture mode passed. The initial sandboxed production build blocked the PostCSS worker's loopback connection; it passed with loopback access.
+- Two embedded PostgreSQL 17 replays applied all four migrations. Each replay passed 63 existing SQL assertions and six new source-visibility assertions, reproduced 94 reference rows, and left no fixture records. Native Supabase replay was unavailable because the temporary WSL cache had been cleared and the Docker engine was stopped. The live PostgREST path was checked with a mocked transport.
+- Verified the demo preview over HTTP for filtered results, an empty city, a fictional external listing without registration, and a missing-event 404. Headless Chrome verified form submission and detail navigation, and confirmed no horizontal overflow at 320, 390, and 1,440 pixels.
+
 ## Update template
 Date / agent / task ID / status / files changed / commands and actual results / decisions / blockers / next task. Never mark incomplete work as done.
