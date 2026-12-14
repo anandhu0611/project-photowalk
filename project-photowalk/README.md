@@ -1,10 +1,35 @@
 # Project Photowalk — Codex starter repository
-Version 2.1 | 5 December 2026 | Planning baseline, not a running application
+Version 2.1 specifications | B01 local application scaffold
 
 India-first, community-first photography event discovery and participation platform. English, adults only, free launch, camera and smartphone users, brand-neutral, monthly operating ceiling below INR 5,000.
 
 ## Start in Codex
-Extract this archive, open the folder in Codex, initialise Git if desired, and use the prompt in START_HERE.md. Read AGENTS.md and docs/18-DECISION-LOG.md first. Implement one backlog slice at a time. No real user data until launch gates are satisfied.
+Read AGENTS.md, docs/18-DECISION-LOG.md and docs/19-PROJECT-PROGRESS.md before changing the application. START_HERE.md records the initial scaffold instructions and the workflow for later slices. Implement one backlog slice at a time. No real user data until launch gates are satisfied.
 
 ## Source of truth
-Founder decisions recorded in docs/18-DECISION-LOG.md override Blueprint v1 and earlier proposals. MVP release boundaries in docs/03-MVP-SCOPE.md override aspirational features. This package contains specifications, not production code, vendor accounts or verified legal policies.
+Founder decisions recorded in docs/18-DECISION-LOG.md override Blueprint v1 and earlier proposals. MVP release boundaries in docs/03-MVP-SCOPE.md override aspirational features.
+
+## Run the local preview
+
+Use Node.js 24.18.0 and pnpm 10.34.9. Run the commands below from the `project-photowalk` directory. On a fresh checkout run `pnpm.cmd install --frozen-lockfile --ignore-scripts` first. Start the development server:
+
+```powershell
+$env:NEXT_TELEMETRY_DISABLED = '1'
+$env:DEMO_MODE = 'true'
+pnpm.cmd dev
+```
+
+Open [the local preview](http://127.0.0.1:3000). Sample formats are fictional. Omit `DEMO_MODE` or set it to `false` for the preview without samples. Fixture mode is available in development and tests only. The development and built servers bind to loopback.
+
+## Verify B01
+
+```powershell
+$env:NEXT_TELEMETRY_DISABLED = '1'
+$env:DEMO_MODE = 'false'
+pnpm.cmd lint
+pnpm.cmd typecheck
+pnpm.cmd test
+pnpm.cmd build
+```
+
+CI runs those checks with a frozen lockfile. The local preview needs no provider credentials.
