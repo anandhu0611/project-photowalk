@@ -12,7 +12,7 @@ export default async function Home() {
         <div className="page-width header-content">
           <Link className="wordmark" href="/">Project Photowalk</Link>
           <nav aria-label="Main">
-            <a className="text-link" href="#preview">Preview</a>
+            <Link className="text-link" href="/events">Browse events</Link>
           </nav>
         </div>
       </header>
@@ -24,7 +24,7 @@ export default async function Home() {
             Project Photowalk is a community directory for photography experiences
             across India, for people using cameras or smartphones.
           </p>
-          <a className="button-link" href="#preview">Explore the preview</a>
+          <Link className="button-link" href="/events">Browse events</Link>
         </section>
 
         <section className="preview" id="preview" aria-labelledby="preview-heading">

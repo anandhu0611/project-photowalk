@@ -25,6 +25,12 @@ D01 Live selfie with liveness before first booking, reusable unless risk/revocat
 - Enable TOTP enrollment and verification in the local Supabase config so the suite can obtain genuine AAL2 sessions. Public signup stays disabled. Perform Auth and PostgREST tests in an isolated Ubuntu network namespace with only a loopback interface, to prevent the Windows listener forwarding seen in the earlier attempts. Use temporary synthetic identities and clear their data with a local reset.
 - Keep the B02 schema and RLS migrations intact. The isolated suite uses actual Auth-issued tokens for HTTP tests. Direct SQL checks set the database role and the claims from sessions validated by GoTrue to exercise grants and policies on relations that PostgREST does not expose.
 
+## B03 implementation decisions — 14 December 2026
+
+- Keep B03 on a separate branch based on verified B02 while PR #2 is open. Build read-only public discovery around the RLS-protected directory and add only reviewed external-source fields to its public projection.
+- Use URL filters for title, city, category, India-local date and format. Archive handling returns unavailable for expired, unpublished or unreviewed events until an archive policy is approved. Booking, editorial submission and city notification workflows remain in later slices.
+- Use the existing local demo switch for fictional cards. Live directory reads use a publishable key only. Demo cards contain no outbound registration URLs.
+
 ## Open gates
 Brand/domain; legal operating/entity obligations; privacy/biometric retention and consent; exact provider costs/regions/DLT; Meta scopes and approval; women-only eligibility policy; support staffing and insurance; initial host supply; external listing permission; actual budget inclusions. Commission and payment settlement deferred.
 ## Sources

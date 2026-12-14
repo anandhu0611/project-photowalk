@@ -5,6 +5,7 @@ cli="$2"
 project="$3"
 state="$4"
 mode="$5"
+compiled="${6:-}"
 test_file="$project/supabase/tests/auth_boundaries.py"
 [[ "$(id -u)" -eq 0 ]] || exit 2
 [[ "$state" =~ ^/tmp/photowalk-b02\.[A-Za-z0-9]+$ ]] || exit 2
@@ -25,7 +26,7 @@ stack_ready=false
 cleanup() {
   local result="$1"
   trap - EXIT
-  if [[ "$mode" == http && "$stack_ready" == true ]]; then
+  if [[ ( "$mode" == http || "$mode" == directory ) && "$stack_ready" == true ]]; then
     if native db reset --stack "$stack" --no-seed >/dev/null 2>&1 && reference_checksum >/dev/null; then
       echo "Post-HTTP reset verified 0 stored fixtures and 94 reference rows"
     else
@@ -107,6 +108,12 @@ elif [[ "$mode" == http ]]; then
   native db reset --stack "$stack" --no-seed
   reference_checksum >/dev/null
   as_user /usr/bin/python3 -B "$test_file" "$cli" "$project" "$state" "$stack"
+elif [[ "$mode" == directory ]]; then
+  native db reset --stack "$stack" --no-seed
+  reference_checksum >/dev/null
+  native test db --stack "$stack" supabase/tests/database_foundation.test.sql
+  native test db --stack "$stack" supabase/tests/public_event_directory.test.sql
+  as_user "$state/node/bin/node" "$project/supabase/tests/directory_live.mjs" "$cli" "$project" "$state" "$stack" "$compiled"
 else
   exit 2
 fi

@@ -1,5 +1,5 @@
 # Project Photowalk — Codex starter repository
-Version 2.1 specifications | B01 local application scaffold
+Version 2.1 specifications | B03 public event directory
 
 India-first, community-first photography event discovery and participation platform. English, adults only, free launch, camera and smartphone users, brand-neutral, monthly operating ceiling below INR 5,000.
 
@@ -19,7 +19,9 @@ $env:DEMO_MODE = 'true'
 pnpm.cmd dev
 ```
 
-Open [the local preview](http://127.0.0.1:3000). Sample formats are fictional. Omit `DEMO_MODE` or set it to `false` for the preview without samples. Fixture mode is available in development and tests only. The development and built servers bind to loopback.
+Open the [local event directory](http://127.0.0.1:3000/events). Sample events are fictional and have no registration links. Fixture mode is available in development and tests only. The development and built servers bind to loopback.
+
+For database-backed reads, set `DEMO_MODE=false` and provide the Supabase URL and publishable key from a local environment with the B03 migration applied. See `.env.example`. The public directory uses read-only projections and does not require a service-role key.
 
 ## Verify B01
 
