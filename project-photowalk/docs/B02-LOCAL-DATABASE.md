@@ -17,6 +17,8 @@ The `reset` mode runs `supabase db reset --no-seed` and `supabase test db ...` a
 
 The `http` mode resets before and after running `auth_boundaries.py`. It uses six synthetic accounts, real GoTrue sessions, actual moderator and administrator TOTP challenges, PostgREST requests, and direct SQL tests with claims from those verified sessions. The test keys are read in memory from the isolated local CLI status. Never send real identities or credentials to this suite. The public and authenticated event policies both exclude synthetic events. [Supabase managed stack commands](https://github.com/supabase/cli/blob/v3.5.0/apps/cli/docs/stack-commands.md)
 
+For B03, compile the directory adapter with `node supabase/tests/compile-directory.mjs <scratch-directory>` from the project checkout using its installed TypeScript dependency. Stage the pinned Linux Node binary at `$state/node/bin/node`, then invoke the same isolated runner with `directory <absolute-compiled-directory>` in place of `reset`. It runs both SQL suites and exercises the actual adapter with a local publishable key, then resets and checks that only the reference data remains. Keep staging and execution in the same WSL session when the distribution clears its temporary storage at shutdown.
+
 ## Tables and relationships
 
 | Area | Tables and links |

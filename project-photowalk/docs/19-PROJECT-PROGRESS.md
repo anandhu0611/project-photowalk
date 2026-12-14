@@ -67,5 +67,11 @@ The Windows-hosted Supabase launch remains unsuitable on this machine because of
 - Two embedded PostgreSQL 17 replays applied all four migrations. Each replay passed 63 existing SQL assertions and six new source-visibility assertions, reproduced 94 reference rows, and left no fixture records. Native Supabase replay was unavailable because the temporary WSL cache had been cleared and the Docker engine was stopped. The live PostgREST path was checked with a mocked transport.
 - Verified the demo preview over HTTP for filtered results, an empty city, a fictional external listing without registration, and a missing-event 404. Headless Chrome verified form submission and detail navigation, and confirmed no horizontal overflow at 320, 390, and 1,440 pixels.
 
+## 14 December 2026 — Codex — B03 native verification complete
+
+- Merged B02 PR #2 and opened B03 PR #3 against the resulting `main`. Restored the pinned official Supabase artifacts and Node binary from their published SHA-256 checksums. Kept artifact staging and verification in one Ubuntu WSL session because the temporary cache was cleared between sessions.
+- Applied all four migrations on native Supabase inside a loopback-only Ubuntu network namespace, then passed all 69 SQL assertions. The compiled B03 adapter used the local publishable key against real PostgREST. City, category, title, format, reviewed external links and verification timestamp worked. Unreviewed, expired, draft, ended and marked synthetic listings stayed unavailable.
+- Exercised temporary published-listing shapes only inside the isolated test database. Deleted test rows and verified the cleanup reset left 94 reference rows and zero fixtures. No hosted project was connected.
+
 ## Update template
 Date / agent / task ID / status / files changed / commands and actual results / decisions / blockers / next task. Never mark incomplete work as done.
