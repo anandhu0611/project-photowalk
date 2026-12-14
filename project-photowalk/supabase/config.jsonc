@@ -1,0 +1,31 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "project-photowalk",
+  "experimental": { "stack": true },
+  "api": {
+    "enabled": true,
+    "schemas": ["public"],
+    "extra_search_path": ["public", "extensions"],
+    "auto_expose_new_tables": false
+  },
+  "db": {
+    "major_version": 17,
+    "migrations": { "enabled": true, "schema_paths": [] },
+    "seed": { "enabled": false, "sql_paths": [] }
+  },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3000",
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "email": { "enabled": true },
+    "sms": { "enabled": false },
+    "mfa": { "totp": { "enroll_enabled": true, "verify_enabled": true } }
+  },
+  "studio": { "enabled": false },
+  "local_smtp": { "enabled": false },
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false }
+}
